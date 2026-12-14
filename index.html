@@ -287,7 +287,7 @@ tr:hover td { background: #fafafa; }
 
       <!-- Q1 State -->
       <div class="q-block">
-        <div class="q-label">Q1 &nbsp; Please select your state. <span class="req">*</span></div>
+        <div class="q-label">Q1 &nbsp; Please select your state or program. <span class="req">*</span></div>
         <div class="radio-group" id="q1-state">
           <label class="radio-opt"><input type="radio" name="state" value="Arizona" onchange="updateProgress()"> Arizona</label>
           <label class="radio-opt"><input type="radio" name="state" value="Florida" onchange="updateProgress()"> Florida</label>
@@ -300,8 +300,9 @@ tr:hover td { background: #fafafa; }
           <label class="radio-opt"><input type="radio" name="state" value="Pennsylvania" onchange="updateProgress()"> Pennsylvania</label>
           <label class="radio-opt"><input type="radio" name="state" value="Wisconsin" onchange="updateProgress()"> Wisconsin</label>
           <label class="radio-opt"><input type="radio" name="state" value="Faith Forward Democracy (FFD)" onchange="updateProgress()"> Faith Forward Democracy (FFD)</label>
+          <label class="radio-opt"><input type="radio" name="state" value="Emerging Leaders for Community Change (ELCC)" onchange="updateProgress()"> Emerging Leaders for Community Change (ELCC)</label>
         </div>
-        <div class="error-msg" id="err-state">Please select your state.</div>
+        <div class="error-msg" id="err-state">Please select your state or program.</div>
       </div>
 
       <!-- Q1b Lead(s) this report covers -->
@@ -638,9 +639,9 @@ function onDateChange(val) {
   const today = new Date(); today.setHours(12,0,0,0);
   const daysLate = Math.round((today - sun) / 86400000);
   const lateEl = document.getElementById('late-indicator');
-  // Monthly reporters (Wisconsin, NC, FFD) — do not flag late submissions
+  // Monthly reporters (Wisconsin, NC, FFD, ELCC) — do not flag late submissions
   const selectedState = document.querySelector('input[name=state]:checked')?.value || '';
-  const monthlyReporters = ['Wisconsin', 'North Carolina', 'Faith Forward Democracy (FFD)'];
+  const monthlyReporters = ['Wisconsin', 'North Carolina', 'Faith Forward Democracy (FFD)', 'Emerging Leaders for Community Change (ELCC)'];
   if (monthlyReporters.includes(selectedState)) {
     lateEl.innerHTML = '<div class="late-badge late-ok">&#10003; Monthly reporting period selected</div>';
   } else if (daysLate <= 3) {
@@ -823,7 +824,7 @@ function validate() {
 
   hide('err-state'); hide('err-name'); hide('err-date'); hide('err-members');
 
-  if (!document.querySelector('input[name=state]:checked')) show('err-state','Please select your state.');
+  if (!document.querySelector('input[name=state]:checked')) show('err-state','Please select your state or program.');
   if (!document.getElementById('first-name').value.trim())  show('err-name','Please enter the name of the lead(s) this report covers.');
   if (!document.getElementById('report-date').value)       show('err-date','Please select a reporting date.');
   if (!document.querySelector('input[name=q3]:checked'))   errors.push('Q3: Please answer the events question.');
