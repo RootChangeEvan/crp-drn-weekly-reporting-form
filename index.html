@@ -198,6 +198,10 @@ tr:hover td { background: #fafafa; }
   padding: 8px 4px; border-radius: 4px; margin-top: 4px;
 }
 .add-btn:hover { background: #e8f0fe; }
+.comment-wrap { margin-top:12px; }
+.comment-toggle { background:none; border:none; padding:0; color:#22378C; font-size:13.5px; font-weight:500; cursor:pointer; font-family:inherit; }
+.comment-toggle:hover { text-decoration:underline; }
+.comment-box { margin-top:8px; }
 .tbl-totals {
   background: #f8f9fa; border-radius: 4px; padding: 8px 12px;
   font-size: 12px; color: #5f6368; display: none;
@@ -314,6 +318,14 @@ tr:hover td { background: #fafafa; }
         <div class="error-msg" id="err-name">Please enter the name of the lead(s) this report covers.</div>
       </div>
 
+      <!-- Q1c Email for confirmation copy -->
+      <div class="q-block">
+        <div class="q-label">Q1c &nbsp; Your email <span style="font-weight:400;color:#6B7280;">(optional)</span></div>
+        <div class="q-hint">Add your email if you'd like a confirmation of what you submitted. It's used only to send you that note and isn't saved with your report.</div>
+        <input type="email" id="submitter-email" placeholder="you@example.org" autocomplete="email" style="max-width:320px">
+        <div class="error-msg" id="err-email">That email address doesn't look right. Please check it, or leave it blank.</div>
+      </div>
+
       <!-- Q2 Reporting period -->
       <div class="q-block">
         <div class="q-label">Q2 &nbsp; Please select a day within your reporting period. <span class="req">*</span></div>
@@ -376,6 +388,12 @@ tr:hover td { background: #fafafa; }
             <span>Events: <strong id="events-count">0</strong></span>
             <span>Total attendees: <strong id="events-attendees">0</strong></span>
           </div>
+          <div class="comment-wrap">
+            <button type="button" class="comment-toggle" id="q3-comment-btn" aria-expanded="false" aria-controls="q3-comment-box" onclick="toggleComment('q3')">+ Add a comment (optional)</button>
+            <div class="comment-box" id="q3-comment-box" style="display:none">
+              <textarea id="q3-comment" rows="3" maxlength="2000" placeholder="Anything else you want to share about these events"></textarea>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -408,6 +426,12 @@ tr:hover td { background: #fafafa; }
           <button type="button" class="add-btn" onclick="addSpeakingRow()">+ Add another invitation</button>
           <div class="tbl-totals" id="speaking-totals">
             <span>Invitations: <strong id="speaking-count">0</strong></span>
+          </div>
+          <div class="comment-wrap">
+            <button type="button" class="comment-toggle" id="q4-comment-btn" aria-expanded="false" aria-controls="q4-comment-box" onclick="toggleComment('q4')">+ Add a comment (optional)</button>
+            <div class="comment-box" id="q4-comment-box" style="display:none">
+              <textarea id="q4-comment" rows="3" maxlength="2000" placeholder="Anything else you want to share about these invitations"></textarea>
+            </div>
           </div>
           <input type="hidden" id="q4-audience" value="0">
           <input type="hidden" id="q4-desc" value="">
@@ -443,6 +467,12 @@ tr:hover td { background: #fafafa; }
           <div class="tbl-totals" id="media-totals">
             <span>Media hits: <strong id="media-count">0</strong></span>
             
+          </div>
+          <div class="comment-wrap">
+            <button type="button" class="comment-toggle" id="q5-comment-btn" aria-expanded="false" aria-controls="q5-comment-box" onclick="toggleComment('q5')">+ Add a comment (optional)</button>
+            <div class="comment-box" id="q5-comment-box" style="display:none">
+              <textarea id="q5-comment" rows="3" maxlength="2000" placeholder="Anything else you want to share about this coverage"></textarea>
+            </div>
           </div>
         </div>
       </div>
@@ -817,16 +847,29 @@ function updateProgress() {
 }
 
 // ── VALIDATION ───────────────────────────────────────────────
+function toggleComment(q) {
+  const box = document.getElementById(q + '-comment-box');
+  const btn = document.getElementById(q + '-comment-btn');
+  const open = box.style.display === 'none';
+  box.style.display = open ? 'block' : 'none';
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  const has = !!document.getElementById(q + '-comment').value.trim();
+  btn.textContent = open ? '\u2212 Hide comment' : (has ? '+ Edit your comment' : '+ Add a comment (optional)');
+  if (open) document.getElementById(q + '-comment').focus();
+}
+
 function validate() {
   let errors = [];
   const hide = id => { const el=document.getElementById(id); if(el) el.style.display='none'; };
   const show = (id,msg) => { const el=document.getElementById(id); if(el) el.style.display='block'; errors.push(msg); };
 
-  hide('err-state'); hide('err-name'); hide('err-date'); hide('err-members');
+  hide('err-state'); hide('err-name'); hide('err-date'); hide('err-members'); hide('err-email');
 
   if (!document.querySelector('input[name=state]:checked')) show('err-state','Please select your state or program.');
   if (!document.getElementById('first-name').value.trim())  show('err-name','Please enter the name of the lead(s) this report covers.');
   if (!document.getElementById('report-date').value)       show('err-date','Please select a reporting date.');
+  const emailVal = document.getElementById('submitter-email').value.trim();
+  if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) show('err-email','Please check your email address, or leave it blank.');
   if (!document.querySelector('input[name=q3]:checked'))   errors.push('Q3: Please answer the events question.');
   if (!document.querySelector('input[name=q4]:checked'))   errors.push('Q4: Please answer the speaking invitations question.');
   if (!document.querySelector('input[name=q5]:checked'))   errors.push('Q5: Please answer the media hits question.');
@@ -943,7 +986,11 @@ function collectData() {
     report_month:    document.getElementById('d-month').textContent,
     report_year:     document.getElementById('d-year').textContent,
     week_number:     document.getElementById('d-weeknum').textContent,
+    submitter_email:    document.getElementById('submitter-email').value.trim(),
     // Q3
+    q3_comments:        document.getElementById('q3-comment')?.value.trim() || '',
+    q4_comments:        document.getElementById('q4-comment')?.value.trim() || '',
+    q5_comments:        document.getElementById('q5-comment')?.value.trim() || '',
     q3_has_events:      document.querySelector('input[name=q3]:checked')?.value || '',
     q3_events:          JSON.stringify(events),
     q3_total_attendees: totalAttendees,
